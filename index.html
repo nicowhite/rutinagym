@@ -4,193 +4,252 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Mi Rutina Gym</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --accent: #ff3d6e;
+      --accent-2: #ff8a3d;
+      --accent-grad: linear-gradient(135deg, #ff3d6e 0%, #ff8a3d 100%);
+      --bg: #0a0a0f;
+      --surface: rgba(255,255,255,0.04);
+      --surface-2: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0f0f0f;
-      color: #f0f0f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(255,61,110,0.18), transparent),
+        radial-gradient(ellipse 80% 50% at 100% 0%, rgba(255,138,61,0.12), transparent),
+        var(--bg);
+      background-attachment: fixed;
+      color: #f5f5f7;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 40px;
     }
 
     header {
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-      padding: 20px 16px 0;
-      border-bottom: 1px solid #222;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10,10,15,0.75);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 22px 18px 0;
+      border-bottom: 1px solid var(--border);
     }
 
     header h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
       color: #fff;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    header h1 span { font-size: 1.6rem; }
-
-    .tabs {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 1px;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-
-    .tab {
-      flex: 1;
-      padding: 10px 8px;
-      background: none;
-      border: none;
-      border-bottom: 3px solid transparent;
-      color: #888;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.2s, border-color 0.2s;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .tab.active {
-      color: #e63946;
-      border-bottom-color: #e63946;
-    }
-
-    .tab:hover:not(.active) { color: #ccc; }
-
-    .content { padding: 16px; }
-
-    .day-panel { display: none; }
-    .day-panel.active { display: block; }
-
-    .day-header {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .day-header h2 {
-      font-size: 1.1rem;
+    header h1 .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 16px rgba(255,61,110,0.4);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 14px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 1;
+      padding: 11px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #999;
+      font-family: inherit;
+      font-size: 0.82rem;
       font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s cubic-bezier(.4,0,.2,1);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: var(--accent-grad);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(255,61,110,0.35);
+    }
+
+    .tab:active { transform: scale(0.96); }
+
+    .content { padding: 20px 16px; max-width: 560px; margin: 0 auto; }
+
+    .day-panel { display: none; }
+    .day-panel.active { display: block; }
+
+    .day-header {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .day-header h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
       color: #fff;
     }
 
     .day-header .badge {
-      background: #e63946;
-      color: #fff;
-      font-size: 0.7rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #ffb088;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 5px 11px;
       border-radius: 20px;
       text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .exercises-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .exercise-card {
-      background: #1a1a1a;
-      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid #2a2a2a;
+      border: 1px solid var(--border);
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
+      transition: all 0.25s cubic-bezier(.4,0,.2,1);
+      animation: fadeIn 0.45s ease backwards;
     }
 
-    .exercise-card:active { transform: scale(0.98); }
-    .exercise-card.expanded { border-color: #e63946; }
+    .exercise-card:active { transform: scale(0.985); }
+    .exercise-card.expanded {
+      border-color: rgba(255,61,110,0.4);
+      background: var(--surface-2);
+      box-shadow: 0 8px 30px rgba(255,61,110,0.12);
+    }
 
     .card-header {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 14px;
+      padding: 16px;
     }
 
     .exercise-num {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #e63946;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-grad);
       color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(255,61,110,0.3);
     }
 
-    .card-info { flex: 1; }
+    .card-info { flex: 1; min-width: 0; }
 
     .card-info h3 {
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: 1.02rem;
+      font-weight: 700;
       color: #fff;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
     }
 
     .card-meta {
       display: flex;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .meta-item {
       display: flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.78rem;
-      color: #aaa;
+      font-size: 0.76rem;
+      color: #999;
+      font-weight: 500;
     }
 
-    .meta-icon { font-size: 0.9rem; }
+    .meta-icon { font-size: 0.85rem; }
 
     .muscle-tag {
-      font-size: 0.7rem;
-      background: #2a2a2a;
-      color: #e63946;
-      padding: 2px 8px;
+      font-size: 0.68rem;
+      background: rgba(255,61,110,0.15);
+      color: #ff8aa8;
+      padding: 3px 9px;
       border-radius: 20px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
 
     .chevron {
-      color: #555;
-      font-size: 1rem;
-      transition: transform 0.2s;
+      color: #666;
+      font-size: 0.9rem;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
       flex-shrink: 0;
     }
 
-    .exercise-card.expanded .chevron { transform: rotate(180deg); }
+    .exercise-card.expanded .chevron { transform: rotate(180deg); color: var(--accent); }
 
     .card-body {
       display: none;
-      padding: 0 14px 14px;
+      padding: 0 16px 16px;
+      animation: fadeIn 0.3s ease;
     }
 
     .exercise-card.expanded .card-body { display: block; }
 
     .gif-container {
       width: 100%;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #111;
-      margin-bottom: 12px;
+      background: #050507;
+      margin-bottom: 14px;
       position: relative;
       aspect-ratio: 4/3;
+      border: 1px solid var(--border);
     }
 
     .gif-container img {
@@ -218,68 +277,76 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .set-box {
-      background: #111;
-      border-radius: 10px;
-      padding: 10px 8px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+      padding: 11px 8px;
       text-align: center;
-      border: 1px solid #2a2a2a;
+      border: 1px solid var(--border);
     }
 
     .set-box .set-num {
-      font-size: 0.65rem;
-      color: #666;
+      font-size: 0.63rem;
+      color: #777;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      font-weight: 600;
     }
 
     .set-box .set-reps {
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
       color: #fff;
+      letter-spacing: -0.3px;
     }
 
     .set-box .set-reps span {
-      font-size: 0.65rem;
-      font-weight: 400;
-      color: #666;
+      font-size: 0.62rem;
+      font-weight: 500;
+      color: #777;
     }
 
     .tip-box {
-      background: #1e1e2e;
-      border-left: 3px solid #e63946;
-      border-radius: 0 8px 8px 0;
-      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(255,61,110,0.08), rgba(255,138,61,0.05));
+      border: 1px solid rgba(255,61,110,0.15);
+      border-radius: 12px;
+      padding: 12px 14px;
       font-size: 0.8rem;
-      color: #aaa;
-      line-height: 1.5;
+      color: #c4c4cc;
+      line-height: 1.55;
     }
 
-    .tip-box strong { color: #e63946; }
+    .tip-box strong {
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
 
     .progress-bar-wrap {
-      background: #222;
+      background: rgba(255,255,255,0.06);
       border-radius: 20px;
-      height: 4px;
-      margin-top: 16px;
+      height: 6px;
+      margin-top: 22px;
       overflow: hidden;
     }
 
     .progress-bar {
       height: 100%;
-      background: linear-gradient(90deg, #e63946, #ff6b6b);
+      background: var(--accent-grad);
       border-radius: 20px;
-      transition: width 0.3s ease;
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
     }
 
     .progress-label {
-      font-size: 0.72rem;
-      color: #666;
-      margin-top: 6px;
+      font-size: 0.74rem;
+      color: #888;
+      font-weight: 600;
+      margin-top: 8px;
       text-align: right;
     }
 
@@ -296,7 +363,7 @@
 <body>
 
 <header>
-  <h1><span>💪</span> Mi Rutina</h1>
+  <h1><span class="logo-icon">💪</span> Mi Rutina</h1>
   <div class="tabs">
     <button class="tab active" onclick="switchDay(0)">Martes</button>
     <button class="tab" onclick="switchDay(1)">Jueves</button>
@@ -433,7 +500,7 @@ function buildDay(dayIndex) {
   day.exercises.forEach((ex, i) => {
     const setsArr = Array.from({length: ex.sets}, (_, s) => s + 1);
     html += `
-      <div class="exercise-card" id="card-${dayIndex}-${i}" onclick="toggleCard(${dayIndex},${i})">
+      <div class="exercise-card" id="card-${dayIndex}-${i}" style="animation-delay:${i * 0.06}s" onclick="toggleCard(${dayIndex},${i})">
         <div class="card-header">
           <div class="exercise-num">${i + 1}</div>
           <div class="card-info">
