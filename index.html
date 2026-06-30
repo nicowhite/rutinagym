@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Mi Rutina Gym</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 20px 16px 0;
+      border-bottom: 1px solid #222;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 span { font-size: 1.6rem; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 1;
+      padding: 10px 8px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #888;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tab.active {
+      color: #e63946;
+      border-bottom-color: #e63946;
+    }
+
+    .tab:hover:not(.active) { color: #ccc; }
+
+    .content { padding: 16px; }
+
+    .day-panel { display: none; }
+    .day-panel.active { display: block; }
+
+    .day-header {
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .day-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .day-header .badge {
+      background: #e63946;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .exercises-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .exercise-card {
+      background: #1a1a1a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .exercise-card:active { transform: scale(0.98); }
+    .exercise-card.expanded { border-color: #e63946; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .exercise-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e63946;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-info { flex: 1; }
+
+    .card-info h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: #aaa;
+    }
+
+    .meta-icon { font-size: 0.9rem; }
+
+    .muscle-tag {
+      font-size: 0.7rem;
+      background: #2a2a2a;
+      color: #e63946;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .chevron {
+      color: #555;
+      font-size: 1rem;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .exercise-card.expanded .chevron { transform: rotate(180deg); }
+
+    .card-body {
+      display: none;
+      padding: 0 14px 14px;
+    }
+
+    .exercise-card.expanded .card-body { display: block; }
+
+    .gif-container {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111;
+      margin-bottom: 12px;
+      position: relative;
+      aspect-ratio: 4/3;
+    }
+
+    .gif-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gif-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      color: #555;
+    }
+
+    .gif-fallback .emoji { font-size: 3rem; }
+    .gif-fallback p { font-size: 0.8rem; }
+
+    .sets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .set-box {
+      background: #111;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid #2a2a2a;
+    }
+
+    .set-box .set-num {
+      font-size: 0.65rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .set-box .set-reps {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .set-box .set-reps span {
+      font-size: 0.65rem;
+      font-weight: 400;
+      color: #666;
+    }
+
+    .tip-box {
+      background: #1e1e2e;
+      border-left: 3px solid #e63946;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: #aaa;
+      line-height: 1.5;
+    }
+
+    .tip-box strong { color: #e63946; }
+
+    .progress-bar-wrap {
+      background: #222;
+      border-radius: 20px;
+      height: 4px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #e63946, #ff6b6b);
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-label {
+      font-size: 0.72rem;
+      color: #666;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #555;
+    }
+
+    .empty-state .big { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span>💪</span> Mi Rutina</h1>
+  <div class="tabs">
+    <button class="tab active" onclick="switchDay(0)">Martes</button>
+    <button class="tab" onclick="switchDay(1)">Jueves</button>
+    <button class="tab" onclick="switchDay(2)">Sábado</button>
+  </div>
+</header>
+
+<div class="content">
+  <div id="day-0" class="day-panel active"></div>
+  <div id="day-1" class="day-panel"></div>
+  <div id="day-2" class="day-panel"></div>
+</div>
+
+<script>
+const routine = [
+  {
+    day: "Martes",
+    focus: "Pecho · Espalda · Hombros",
+    exercises: [
+      {
+        name: "Incline Bench Press",
+        muscle: "Pecho",
+        sets: 3, reps: "8-10",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Incline-Barbell-Bench-Press.gif",
+        tip: "Mantené los pies apoyados en el suelo y los omóplatos retraídos contra el banco. Bajá la barra hasta el pecho superior de forma controlada."
+      },
+      {
+        name: "Lat Pulldown",
+        muscle: "Espalda",
+        sets: 3, reps: "10-12",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Lat-Pulldown.gif",
+        tip: "Agarrá la barra con un agarre más amplio que los hombros. Tirá hacia abajo llevando los codos hacia las caderas, no hacia atrás."
+      },
+      {
+        name: "Standing Press",
+        muscle: "Hombros",
+        sets: 3, reps: "8-10",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Standing-Military-Press.gif",
+        tip: "Core apretado, no arquees la espalda baja. Empujá la barra en línea recta, moviendo la cabeza ligeramente hacia atrás al subir."
+      },
+      {
+        name: "Lateral Raises",
+        muscle: "Deltoides",
+        sets: 3, reps: "12-15",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lateral-Raise.gif",
+        tip: "Levantá los brazos hasta la altura de los hombros con un leve doblez en el codo. Controlá la bajada, no uses impulso."
+      }
+    ]
+  },
+  {
+    day: "Jueves",
+    focus: "Piernas · Bíceps",
+    exercises: [
+      {
+        name: "Squats",
+        muscle: "Cuádriceps",
+        sets: 4, reps: "6-8",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/BARBELL-SQUAT.gif",
+        tip: "Pies a la altura de los hombros, punta de pies ligeramente abiertos. Bajá hasta que los muslos estén paralelos al suelo manteniendo el pecho arriba."
+      },
+      {
+        name: "Leg Extension",
+        muscle: "Cuádriceps",
+        sets: 3, reps: "12-15",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Leg-Extension.gif",
+        tip: "Extendé completamente la pierna y hacé una pausa de 1 segundo en la contracción. Bajá de forma lenta y controlada."
+      },
+      {
+        name: "Leg Curls",
+        muscle: "Isquiotibiales",
+        sets: 3, reps: "12-15",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Leg-Curl.gif",
+        tip: "Contraé los isquiotibiales al máximo en el punto de flexión. No levantes las caderas de la camilla durante el movimiento."
+      },
+      {
+        name: "Barbell Curls",
+        muscle: "Bíceps",
+        sets: 3, reps: "10-12",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Curl.gif",
+        tip: "Codos pegados al cuerpo durante todo el movimiento. Subí en 1 segundo, pausá arriba, bajá en 2-3 segundos."
+      }
+    ]
+  },
+  {
+    day: "Sábado",
+    focus: "Posterior · Tríceps",
+    exercises: [
+      {
+        name: "Romanian Deadlifts",
+        muscle: "Isquiotibiales",
+        sets: 3, reps: "8-10",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Romanian-Deadlift.gif",
+        tip: "Barra cerca del cuerpo en todo momento. Empujá las caderas hacia atrás mientras bajás, sentís el estiramiento en los isquiotibiales."
+      },
+      {
+        name: "Dumbbell Row",
+        muscle: "Espalda",
+        sets: 3, reps: "10-12",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Row.gif",
+        tip: "Apoyá una mano y rodilla en el banco. Llevá el codo hacia atrás y arriba, no abrás el hombro. Pausá un segundo arriba."
+      },
+      {
+        name: "Overhead Tricep Extension",
+        muscle: "Tríceps",
+        sets: 3, reps: "10-12",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Overhead-Triceps-Extension.gif",
+        tip: "Codos apuntando al frente, cerca de la cabeza. Bajá la mancuerna detrás de la cabeza y extendé completamente arriba."
+      },
+      {
+        name: "Calf Raises",
+        muscle: "Gemelos",
+        sets: 4, reps: "15-20",
+        gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Standing-Calf-Raise.gif",
+        tip: "Hacé el rango de movimiento completo: bajá el talón por debajo del escalón y subí lo más que puedas. Pausá 1s arriba."
+      }
+    ]
+  }
+];
+
+function buildDay(dayIndex) {
+  const day = routine[dayIndex];
+  const panel = document.getElementById(`day-${dayIndex}`);
+
+  const totalSets = day.exercises.reduce((s, e) => s + e.sets, 0);
+
+  let html = `
+    <div class="day-header">
+      <h2>${day.day}</h2>
+      <span class="badge">${day.focus}</span>
+    </div>
+    <div class="exercises-list">
+  `;
+
+  day.exercises.forEach((ex, i) => {
+    const setsArr = Array.from({length: ex.sets}, (_, s) => s + 1);
+    html += `
+      <div class="exercise-card" id="card-${dayIndex}-${i}" onclick="toggleCard(${dayIndex},${i})">
+        <div class="card-header">
+          <div class="exercise-num">${i + 1}</div>
+          <div class="card-info">
+            <h3>${ex.name}</h3>
+            <div class="card-meta">
+              <span class="muscle-tag">${ex.muscle}</span>
+              <span class="meta-item"><span class="meta-icon">🔁</span>${ex.sets} series</span>
+              <span class="meta-item"><span class="meta-icon">✕</span>${ex.reps} reps</span>
+            </div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="card-body">
+          <div class="gif-container">
+            <img
+              src="${ex.gif}"
+              alt="${ex.name}"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="gif-fallback">
+              <div class="emoji">🏋️</div>
+              <p>${ex.name}</p>
+            </div>
+          </div>
+          <div class="sets-grid">
+            ${setsArr.map(s => `
+              <div class="set-box">
+                <div class="set-num">Serie ${s}</div>
+                <div class="set-reps">${ex.reps} <span>reps</span></div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="tip-box">
+            <strong>💡 Clave:</strong> ${ex.tip}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div>
+    <div class="progress-bar-wrap" style="margin-top:20px">
+      <div class="progress-bar" style="width:0%" id="prog-${dayIndex}"></div>
+    </div>
+    <div class="progress-label" id="prog-label-${dayIndex}">0 / ${totalSets} series completadas</div>
+  `;
+
+  panel.innerHTML = html;
+}
+
+routine.forEach((_, i) => buildDay(i));
+
+let expanded = {};
+
+function toggleCard(dayIndex, cardIndex) {
+  const key = `${dayIndex}-${cardIndex}`;
+  const card = document.getElementById(`card-${dayIndex}-${cardIndex}`);
+  const isOpen = expanded[key];
+  expanded[key] = !isOpen;
+  card.classList.toggle('expanded', !isOpen);
+}
+
+function switchDay(index) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === index);
+  });
+  document.querySelectorAll('.day-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === index);
+  });
+}
+</script>
+</body>
+</html>
